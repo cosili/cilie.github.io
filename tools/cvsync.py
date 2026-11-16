@@ -145,6 +145,15 @@ def build(entry, sidecar):
         #   -> "— revise and resubmit, revision submitted September 2026 · arXiv:X"
         j = re.sub(r'\s*\(Revise and Resubmit,\s*([^)]*)\)\.\s*',
                    lambda m: ' — revise and resubmit, %s · ' % m.group(1).strip(), j)
+        # Any other parenthetical about where a manuscript stands gets the same
+        # treatment, keeping the CV's own words with the first letter lowered:
+        # "(second revision requested, November 2026). arXiv:X"
+        #   -> "— second revision requested, November 2026 · arXiv:X"
+        # Narrow on purpose -- "(Accepted Oct 30 2026)" is printed as the CV
+        # writes it and must not be swept up.
+        j = re.sub(r'\s*\(([^)]*(?:revision|resubmi|under review)[^)]*)\)\.\s*',
+                   lambda m: ' — %s%s · ' % (m.group(1).strip()[:1].lower(),
+                                                 m.group(1).strip()[1:]), j)
         j = inline(j).strip().rstrip('.').strip()
         for long, short in ABBREV.items():
             j = j.replace(long, short)
