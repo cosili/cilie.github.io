@@ -96,6 +96,8 @@ h1,h2,h3{ font-family:Georgia,'Times New Roman',serif; font-weight:600; }
           <option value="hubble">Hubble 1929: 24 galaxies (distance, velocity)</option>
           <option value="sn">Riess 1998 nearby: 27 supernovae (z &lt; 0.13)</option>
           <option value="sn50">Riess 1998 full: 50 supernovae (z up to 0.97)</option>
+          <option value="ppcal">Pantheon+ rung 1: 43 Cepheid-calibrator supernovae</option>
+          <option value="pphf">Pantheon+ rung 2: 238 Hubble-flow supernovae (0.023 &lt; z &lt; 0.15)</option>
           <option value="custom">Your own data (paste below)</option>
         </select>
         <small id="dsnote"></small>
@@ -120,6 +122,12 @@ h1,h2,h3{ font-family:Georgia,'Times New Roman',serif; font-weight:600; }
         <strong style="font-size:.9rem">Fits</strong>
         <label><input type="checkbox" id="fFixed" checked> <span class="sw" style="background:var(--fit1)"></span> Slope fixed at 5 (Hubble's law): μ = 5 log₁₀(cz) + b</label>
         <label><input type="checkbox" id="fFreeM"> <span class="sw" style="background:var(--fit2)"></span> Free slope: μ = s log₁₀(cz) + b</label>
+      </div>
+
+      <div class="row toggles" id="calFits" hidden>
+        <strong style="font-size:.9rem">Fits</strong>
+        <label><input type="checkbox" id="fFixed1" checked> <span class="sw" style="background:var(--fit1)"></span> Slope fixed at 1: m_B = μ + M</label>
+        <label><input type="checkbox" id="fFree1"> <span class="sw" style="background:var(--fit2)"></span> Free slope: m_B = s μ + b</label>
       </div>
 
       <div class="row" id="calBox" hidden>
@@ -152,9 +160,10 @@ h1,h2,h3{ font-family:Georgia,'Times New Roman',serif; font-weight:600; }
   <details>
     <summary>How the fits work</summary>
     <p><strong>Distance–velocity data.</strong> Hubble's law says v = H₀ d, a straight line through the origin, so H₀ is the slope. The fitter finds the slope that makes the squared vertical misses as small as possible (least squares). The "with an intercept" fit also lets the line miss the origin; if the intercept b comes out large compared with the scatter, something is off. The age scale 1/H₀ is converted with 1 Mpc = 3.086 × 10¹⁹ km and 1 year = 3.156 × 10⁷ s.</p>
-    <p><strong>Supernova data.</strong> The distance modulus is μ = m − M = 5 log₁₀(D / 1 Mpc) + 25. Nearby, D = cz / H₀, so μ = 5 log₁₀(cz) + 25 − 5 log₁₀ H₀: a straight line of slope 5 against log₁₀(cz). With the slope fixed at 5, the fit finds the intercept b, and then H₀ = 10<sup>(25 − b)/5</sup> km/s/Mpc. H₀ sits entirely in the intercept, and the intercept depends on the absolute magnitude M from the Cepheid calibration.</p>
+    <p><strong>Supernova data.</strong> The distance modulus is μ = m − M = 5 log₁₀(D / 1 Mpc) + 25. Nearby, D = cz / H₀, so μ = 5 log₁₀(cz / 1 km/s) + 25 − 5 log₁₀(H₀ / 1 km/s/Mpc): a straight line of slope 5 against log₁₀(cz). With the slope fixed at 5, the fit finds the intercept b, and then H₀ = 10<sup>(25 − b)/5</sup> km/s/Mpc. H₀ sits entirely in the intercept, and the intercept depends on the absolute magnitude M from the Cepheid calibration.</p>
+    <p><strong>Two rungs (Pantheon+ sets).</strong> Rung 1: for supernovae in galaxies whose distance is known from Cepheids, m_B = &#x03bc;<sub>host</sub> + M, so M is the average of m_B &#x2212; &#x03bc;<sub>host</sub>. Rung 2: for supernovae in the Hubble flow, &#x03bc; = m_B &#x2212; M and the fit above gives H&#x2080;. A shift &#x0394;M of every &#x03bc; (the slider) changes H&#x2080; by a factor 10<sup>&#x2212;0.2&#x0394;M</sup>.</p>
   </details>
-  <p class="foot">Data: E. Hubble 1929, PNAS 15, 168, Table 1 (distances in Mpc, velocities in km/s, not corrected for the Sun's motion). A. Riess et al. 1998, AJ 116, 1009, Table 10 for the nearby set and Tables 5, 7 and 9 as well for the full one (MLCS distance moduli; cz in the CMB frame). Built for the first-year seminar “Our Universe: 95% Unknown.” Free to use for teaching.</p>
+  <p class="foot">Data: E. Hubble 1929, PNAS 15, 168, Table 1 (distances in Mpc, velocities in km/s, not corrected for the Sun's motion). A. Riess et al. 1998, AJ 116, 1009, Table 10 for the nearby set and Tables 5, 7 and 9 as well for the full one (MLCS distance moduli; cz in the CMB frame). Pantheon+SH0ES: Scolnic et al. 2022 (ApJ 938, 113), Brout et al. 2022 (ApJ 938, 110), Riess et al. 2022 (ApJ 934, L7); data release at github.com/PantheonPlusSH0ES/DataRelease (one row per supernova here, duplicate survey rows averaged, no covariance matrix). Built for the first-year seminar “Our Universe: 95% Unknown.” Free to use for teaching.</p>
 </div>
 
 <script>
@@ -172,6 +181,12 @@ h1,h2,h3{ font-family:Georgia,'Times New Roman',serif; font-weight:600; }
      ones, out to z = 0.97. MLCS distance moduli, from Tables 5, 7, 9 and 10. */
 const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398,33.01],["SN 1995E",3.547,33.6],["SN 1992al",3.625,33.92],["SN 1995bd",3.679,34.15],["SN 1994S",3.685,34.27],["SN 1992bo",3.734,34.72],["SN 1992bc",3.779,34.87],["SN 1995ak",3.82,35.15],["SN 1994M",3.859,35.39],["SN 1996V",3.87,35.35],["SN 1993H",3.871,35.2],["SN 1992ag",3.891,35.37],["SN 1992P",3.896,35.76],["SN 1996C",3.924,35.98],["SN 1992bg",4.024,36.26],["SN 1994T",4.03,36.19],["SN 1992bl",4.111,36.26],["SN 1992bh",4.13,36.91],["SN 1995ac",4.166,36.85],["SN 1993ag",4.177,36.8],["SN 1990af",4.178,36.53],["SN 1994C",4.189,36.72],["SN 1993O",4.189,37.03],["SN 1995M",4.202,37.12],["SN 1992bs",4.283,37.61],["SN 1995ae",4.308,37.58],["SN 1992ae",4.35,37.8],["SN 1992bp",4.379,37.65],["SN 1992br",4.418,38.21],["SN 1994B",4.431,38.51],["SN 1992aq",4.481,38.41],["SN 1996ab",4.572,39.01],["SN 1996R",4.681,39.08],["SN 1997I",4.707,39.95],["SN 1995ap",4.839,40.33],["SN 1996T",4.857,40.68],["SN 1996J",4.954,41.38],["SN 1995ao",4.954,40.74],["SN 1996K",5.057,41.63],["SN 1996E",5.11,41.74],["SN 1996U",5.11,42.55],["SN 1997ce",5.12,41.95],["SN 1995K",5.158,42.45],["SN 1997cj",5.176,42.4],["SN 1996I",5.233,42.76],["SN 1996H",5.269,42.98],["SN 1997ap",5.396,43.67],["SN 1997ck",5.464,44.39]];
 
+  /* Pantheon+SH0ES release (Scolnic et al. 2022; Brout et al. 2022), one row per supernova (duplicate survey rows averaged).
+     PPCAL: [name, Cepheid distance modulus of the host, apparent magnitude m_B].
+     PPHF: [name, log10(cz_eff), mu = m_B + 19.253]; cz_eff = H0 x D_L(z) for the flat universe with Omega_m = 0.3 (independent of H0). */
+  const PPCAL=[["2011fe",29.177,9.774],["2013aa",30.545,11.254],["2017cbv",30.545,11.203],["1981B",30.834,11.542],["2012cg",30.843,11.481],["2021pit",31.286,11.747],["2001el",31.286,12.248],["2012fr",31.377,11.925],["2015F",31.449,12.24],["2005df_ANU",31.49,12.125],["2005df",31.49,12.14],["2007sr",31.602,12.402],["2013dy",31.627,12.277],["2011by",31.634,12.54],["1998aq",31.722,12.244],["2007af",31.771,12.798],["1990N",31.811,12.444],["2012ht",31.935,12.729],["2018gv",32.05,12.719],["1994ae",32.119,12.929],["2017erp",32.222,12.938],["2019np",32.33,13.194],["2005cf",32.362,13.072],["1995al",32.463,13.106],["1998dh",32.5,13.413],["2002fk",32.54,13.2],["2009ig",32.562,13.342],["1997bp",32.598,13.167],["2001bg",32.611,13.44],["ASASSN-15so",32.803,13.5],["2005W",32.829,13.599],["2003du",32.847,13.515],["2006D",32.918,13.649],["2008fv_comb",33.013,13.928],["1997bq",33.013,13.815],["2021hpr",33.013,13.834],["2009Y",33.093,13.511],["2002cr",33.116,13.986],["1999cp",33.116,13.874],["2002dp",33.186,14.084],["2006bh",33.245,14.026],["1999dq",33.708,14.243],["2007A",34.526,15.247]];
+  const PPHF=[["2009cz",3.8543,34.858],["ASASSN-15nr",3.8545,34.833],["2004bk",3.856,34.839],["2007qe",3.857,34.996],["ATLAS17bas",3.857,34.572],["ASASSN-15tz",3.8585,34.954],["2010ao",3.8592,34.943],["2006sr",3.8628,34.995],["2000ca",3.8633,34.899],["PS1-14xw",3.867,35.105],["2000bh",3.8672,34.878],["2007F",3.8681,35.013],["ASASSN-15sf",3.8708,35.232],["2006ac",3.8708,34.97],["2005bg",3.8712,35.01],["2009D",3.8746,35.011],["PS16ccn",3.8753,35.178],["ASASSN-16hz",3.877,34.811],["2003he",3.8814,35.086],["2001cj",3.882,35.197],["Gaia16agf",3.8846,35.215],["2003it",3.8848,35.079],["2007cq",3.8848,34.898],["2011dn",3.8853,34.458],["2012bh",3.886,35.199],["2007sw",3.886,34.912],["2002bf",3.8874,34.906],["PS15ahs",3.889,35.197],["PSNJ0153424",3.8928,35.183],["SN2017hn",3.893,35.062],["SN2017ms",3.8988,35.118],["SN2017mf",3.9,35.311],["2005M",3.9,35.079],["2005ms",3.912,35.308],["1999gp",3.9156,35.279],["ASASSN-17at",3.9192,35.251],["2013fn",3.922,35.289],["2007co",3.9222,35.227],["2002eb",3.9222,35.267],["1992P",3.923,35.313],["2005na",3.9249,35.126],["2010ii",3.934,35.131],["PSNJ0252467",3.9357,35.361],["2009aa",3.9362,35.317],["2011hb",3.9364,35.287],["2005eq",3.9368,35.54],["2009ad",3.9401,35.357],["2008ar",3.9409,35.362],["2007is",3.9435,35.345],["1998ab",3.9446,34.949],["ASASSN-15la",3.9491,35.056],["1996C",3.9508,35.515],["PS16cvc",3.9511,35.695],["ASASSN-15fs",3.9514,35.239],["PSNJ0859349",3.9546,35.472],["LSQ12gdj",3.9559,35.094],["2000cw",3.9562,35.608],["2002de",3.9564,35.364],["ASASSN-16hh",3.9606,35.502],["Gaia16bba",3.9623,35.435],["2004ef",3.9656,35.493],["AT2017lm",3.9684,35.554],["ASASSN-16hr",3.9759,35.465],["1990O",3.9771,35.493],["2008gg",3.9804,35.605],["1999cc",3.9807,35.588],["2007bd",3.9812,35.52],["ATLAS17axb",3.9845,35.56],["ASASSN-15hg",3.9845,35.646],["2000dn",3.9852,35.707],["CSS160428",3.9852,35.702],["2006en",3.9872,35.666],["2008bq",3.9877,35.728],["ASASSN-16oz",3.9914,35.459],["2006az",3.9926,35.49],["010026",3.9975,35.675],["AT2017po",4.0001,35.576],["2007ux",4.0013,35.881],["ASASSN-15pr",4.0013,35.908],["SN2016hpx",4.0037,35.633],["SN2017cii",4.0047,35.838],["2006te",4.0048,35.725],["2004as",4.0056,35.812],["2008gp",4.0106,35.727],["2010ag",4.0109,35.816],["2005iq",4.0117,35.858],["PS15bsq",4.0156,35.78],["2004L",4.0159,35.829],["2003gn",4.0162,36.023],["2003cq",4.0166,35.828],["2006S",4.0185,35.909],["2006gr",4.0231,35.928],["ASASSN-16dw",4.0243,35.784],["1996bl",4.0271,35.735],["2003kc",4.0297,35.857],["ASASSN-15jl",4.0339,35.882],["1992bg",4.0343,35.894],["ASASSN-15tg",4.036,35.861],["PTSS-16efw",4.0409,36.234],["2016fbk",4.0419,35.959],["1994T",4.0428,35.933],["ASASSN-15mi",4.0431,35.552],["ASASSN-15ss",4.0448,35.991],["2001ck",4.0469,35.859],["PS15bbn",4.0479,36.184],["2008hj",4.055,35.906],["2002hu",4.0577,35.964],["2000cf",4.058,36.047],["2001eh",4.0601,36.0],["ASASSN-16db",4.0607,35.87],["AT2016hns",4.0619,35.979],["ASASSN-15bc",4.0635,35.949],["2007jg",4.0638,36.276],["2008gb",4.0686,36.089],["2007O",4.0712,35.878],["2008fr",4.0723,36.114],["2009bv",4.0746,36.256],["2008051",4.0775,36.013],["ASASSN-15np",4.0788,36.026],["2008dr",4.0935,36.284],["PS15cze",4.0958,36.549],["2003fa",4.0982,36.049],["PS16axi",4.1018,36.126],["2009do",4.1029,36.04],["2001az",4.1031,36.315],["1992bl",4.1161,36.21],["2014bj",4.1199,36.511],["2006cf",4.121,36.293],["2007kk",4.1227,36.23],["AT2016htm",4.1232,36.202],["MASTERJ0134",4.1314,36.259],["ASASSN-15mg",4.1354,36.33],["AT2016cvv",4.1385,36.547],["2005ku",4.1386,36.292],["1992bh",4.1387,36.551],["PSNJ1204051",4.1492,36.454],["2005hc",4.1521,36.489],["2008050",4.157,36.264],["2005lz",4.1587,36.325],["360156",4.16,36.508],["2008cf",4.1625,36.482],["AT2017yk",4.1633,36.758],["PS16fa",4.1699,36.601],["PS15aii",4.1715,36.595],["PS17akj",4.1715,36.563],["ASASSN-15pm",4.1771,36.373],["1995ac",4.1792,36.33],["PS16el",4.1866,36.469],["2006cq",4.1869,36.583],["PS15asb",4.191,36.471],["PS16dnp",4.1941,36.858],["2007kh",4.1949,36.54],["PS16fbb",4.2015,36.88],["ASASSN-16hc",4.2054,36.586],["2006ot",4.2098,36.868],["AT2016htn",4.2116,36.841],["PS16evk",4.215,36.914],["2010dt",4.2196,36.847],["2006lu",4.2222,36.863],["PS16ayd",4.2324,36.858],["490007",4.2383,36.868],["PS16aer",4.2505,37.039],["2005hj",4.2517,36.99],["2008eq",4.2533,37.069],["SN2016gmb",4.2613,36.954],["2001ah",4.2656,36.98],["2008bz",4.2817,37.178],["2006oa",4.2857,37.075],["1992bs",4.3016,37.352],["2007ae",4.3129,37.085],["PS15cms",4.3194,37.362],["6057",4.3212,37.163],["SN2016ixf",4.3251,37.424],["1993B",4.3458,37.294],["2008Y",4.3479,37.287],["PS15bwh",4.3545,37.249],["Gaia16aki",4.3692,37.553],["PS17bii",4.3725,37.45],["2005ir",4.377,37.566],["370333",4.3811,37.634],["2007hx",4.3981,38.094],["560033",4.3993,37.599],["12779",4.3999,37.784],["PS15bzz",4.4014,37.53],["350316",4.4048,37.6],["2005ag",4.4058,37.667],["12950",4.4148,37.721],["SN2016glp",4.4283,37.969],["3592",4.437,37.841],["SN2016grz",4.444,37.848],["1241",4.4527,37.777],["590194",4.4614,37.92],["370066",4.464,38.027],["300105",4.4698,38.16],["iPTF17dz",4.4742,38.223],["160099",4.5157,38.298],["000190",4.5183,38.409],["140181",4.5194,38.251],["18697",4.5379,38.261],["20625",4.5399,38.462],["21034",4.5428,38.498],["500038",4.5436,38.402],["020027",4.5525,38.57],["18650",4.5633,38.621],["18612",4.5686,38.388],["8719",4.5792,38.541],["5395",4.5793,38.63],["2561",4.5836,38.573],["490008",4.5964,38.635],["19953",4.6011,38.594],["16021",4.6068,38.616],["6406",4.6082,38.65],["19543",4.6086,38.835],["13044",4.6112,38.762],["2992",4.6168,38.496],["744",4.62,38.685],["14871",4.6204,38.743],["18855",4.6208,38.784],["15508",4.6439,38.843],["15234",4.6496,39.078],["000014",4.6524,38.977],["17629",4.6539,38.847],["19775",4.6554,39.01],["18602",4.6558,38.962],["17366",4.6595,38.886],["15171",4.6597,38.95],["190340",4.6602,39.023],["20084",4.6605,39.04],["090275",4.6641,39.021],["1794",4.6684,39.177],["340229",4.6697,39.041],["2635",4.6765,39.047],["17497",4.6791,39.076],["8921",4.6797,39.016],["13796",4.6902,38.967],["14024",4.691,39.134],["180166",4.6912,39.161],["13736",4.6951,39.161]];
+  const M_REL=-19.253;
   let pts=[], type='lin', off=new Set(), custom=[];
   function load(){
     const ds=$('ds').value; off=new Set(); $('cut').value=''; $('cutHi').value='';
@@ -179,9 +194,11 @@ const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398
     if(ds==='hubble'){type='lin'; pts=HUBBLE.map(p=>({n:p[0],x:p[1],y:p[2]})); $('dsnote').textContent='Distances in Mpc (millions of parsecs), velocities in km/s.';}
     else if(ds==='sn'){type='mag'; pts=SN.map(p=>({n:p[0],x:p[1],y:p[2]})); $('dsnote').textContent='x = log₁₀(cz), with cz in km/s; y = distance modulus μ (magnitudes).';}
     else if(ds==='sn50'){type='mag'; pts=SN50.map(p=>({n:p[0],x:p[1],y:p[2]})); $('dsnote').textContent='The same, with the 16 high-z supernovae added, out to z = 0.97. A straight line of slope 5 is the nearby approximation, so watch it miss further out.';}
+    else if(ds==='ppcal'){type='cal'; pts=PPCAL.map(p=>({n:p[0],x:p[1],y:p[2]})); $('dsnote').textContent='x = distance modulus of the supernova\u2019s host galaxy from its Cepheids; y = the supernova\u2019s apparent magnitude m_B (standardized). A supernova of absolute magnitude M sits on m_B = \u03bc + M.';}
+    else if(ds==='pphf'){type='mag'; pts=PPHF.map(p=>({n:p[0],x:p[1],y:p[2]})); $('dsnote').textContent='x = log\u2081\u2080(cz_eff), where cz_eff = H\u2080 \u00d7 (luminosity distance of our universe at that redshift), i.e. cz with a small correction that grows with z; y = \u03bc = m_B \u2212 M, computed with the release value M = \u221219.253. Use \u0394M to put in the M you found from rung 1: \u0394M = \u221219.253 \u2212 M.';}
     else {type=$('ctype').value; pts=custom.slice(); $('dsnote').textContent='Paste two or three columns, then press "Use these data".';}
-    $('linFits').hidden=type!=='lin'; $('magFits').hidden=type!=='mag'; $('calBox').hidden=type!=='mag';
-    $('cutvar').textContent=type==='lin'?'distance':'log₁₀(cz)'; $('cutunit').textContent=type==='lin'?'Mpc':'';
+    $('linFits').hidden=type!=='lin'; $('magFits').hidden=type!=='mag'; $('calBox').hidden=type!=='mag'; $('calFits').hidden=type!=='cal';
+    $('cutvar').textContent=type==='lin'?'distance':type==='cal'?'host Cepheid \u03bc':'log₁₀(cz)'; $('cutunit').textContent=type==='lin'?'Mpc':type==='cal'?'mag':'';
     draw();
   }
   function parseCustom(){
@@ -207,6 +224,9 @@ const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398
       const sxy=P.reduce((s,p)=>s+p.x*p.y,0), sxx=P.reduce((s,p)=>s+p.x*p.x,0);
       if(sxx>0) r.origin={H0:sxy/sxx};
       if(n>=2){ const mx=P.reduce((s,p)=>s+p.x,0)/n, my=P.reduce((s,p)=>s+p.y,0)/n; let num=0,den=0; P.forEach(p=>{num+=(p.x-mx)*(p.y-my); den+=(p.x-mx)**2;}); if(den>0){const s=num/den; r.free={H0:s,b:my-s*mx};} }
+    } else if(type==='cal'){
+      const Ms=P.map(p=>p.y-p.x), M=Ms.reduce((a,b)=>a+b,0)/n; const sd=n>1?Math.sqrt(Ms.reduce((a,b)=>a+(b-M)**2,0)/(n-1)):0; r.cal={M,sd,sem:sd/Math.sqrt(n)};
+      if(n>=3){ const mx=P.reduce((a,p)=>a+p.x,0)/n, my=P.reduce((a,p)=>a+p.y,0)/n; let num=0,den=0; P.forEach(p=>{num+=(p.x-mx)*(p.y-my); den+=(p.x-mx)**2;}); if(den>0){ const sl=num/den, b=my-sl*mx; const rs=P.reduce((a,p)=>a+(p.y-(sl*p.x+b))**2,0)/(n-2); r.free1={s:sl,b,se:Math.sqrt(rs/den),mx,Mmid:sl*mx+b-mx}; } }
     } else {
       const b=P.reduce((s,p)=>s+(p.y-5*p.x),0)/n; r.fixed={b,H0:Math.pow(10,(25-b)/5)};
       if(n>=2){ const mx=P.reduce((s,p)=>s+p.x,0)/n, my=P.reduce((s,p)=>s+p.y,0)/n; let num=0,den=0; P.forEach(p=>{num+=(p.x-mx)*(p.y-my); den+=(p.x-mx)**2;}); if(den>0){const s=num/den; r.freeM={s,b:my-s*mx};} }
@@ -228,7 +248,7 @@ const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398
   function niceStep(span,target){ const raw=span/target, p=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/p; return (f<1.5?1:f<3.5?2:f<7.5?5:10)*p; }
 
   function draw(){
-    $('dMo').textContent=(dM()>0?'+':'')+dM().toFixed(2)+' mag';
+    $('dMo').textContent=(dM()>0?'+':'')+dM().toFixed(2)+' mag'+($('ds').value==='pphf'?'  (M = '+(M_REL-dM()).toFixed(2)+')':'');
     const F=fits();
     const cv=$('cv'), ctx=cv.getContext('2d'), dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
     cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
@@ -238,13 +258,14 @@ const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398
     if(type==='lin'){ x0=0; x1=Math.max(...xs)*1.08; y0=Math.min(0,Math.min(...ys))*1.15-20; y1=Math.max(...ys)*1.1+20; }
     else { const px=(Math.max(...xs)-Math.min(...xs))*0.06||0.1, py=(Math.max(...ys)-Math.min(...ys))*0.08||0.5; x0=Math.min(...xs)-px; x1=Math.max(...xs)+px; y0=Math.min(...ys)-py; y1=Math.max(...ys)+py; }
     const m={l:62,r:16,t:14,b:44};
-    const xl=type==='lin'?'distance d (Mpc)':'log₁₀(cz / 1 km/s)', yl=type==='lin'?'velocity v (km/s)':'distance modulus μ (mag)';
+    const xl=type==='lin'?'distance d (Mpc)':type==='cal'?'Cepheid distance modulus of the host, \u03bc (mag)':'log₁₀(cz / 1 km/s)', yl=type==='lin'?'velocity v (km/s)':type==='cal'?'apparent magnitude m_B (mag)':'distance modulus μ (mag)';
     const {X,Y}=axes(ctx,W,H,m,x0,x1,y0,y1,xl,yl,niceStep(x1-x0,8),niceStep(y1-y0,6));
     geom={X,Y,m,W,H,x0,x1,y0,y1};
     ctx.save(); ctx.beginPath(); ctx.rect(m.l,m.t,W-m.l-m.r,H-m.t-m.b); ctx.clip();
     if(type==='lin' && y0<0){ ctx.strokeStyle=css('--axis'); ctx.beginPath(); ctx.moveTo(m.l,Y(0)); ctx.lineTo(W-m.r,Y(0)); ctx.stroke(); }
     function line(f,col,dash){ ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.setLineDash(dash||[]); ctx.beginPath(); ctx.moveTo(X(x0),Y(f(x0))); ctx.lineTo(X(x1),Y(f(x1))); ctx.stroke(); ctx.setLineDash([]); }
     if(type==='lin'){ if($('fOrigin').checked&&F.origin) line(x=>F.origin.H0*x,css('--fit1')); if($('fFree').checked&&F.free) line(x=>F.free.H0*x+F.free.b,css('--fit2'),[7,5]); }
+    else if(type==='cal'){ if($('fFixed1').checked&&F.cal) line(x=>x+F.cal.M,css('--fit1')); if($('fFree1').checked&&F.free1) line(x=>F.free1.s*x+F.free1.b,css('--fit2'),[7,5]); }
     else { if($('fFixed').checked&&F.fixed) line(x=>5*x+F.fixed.b,css('--fit1')); if($('fFreeM').checked&&F.freeM) line(x=>F.freeM.s*x+F.freeM.b,css('--fit2'),[7,5]); }
     const inc=new Set(included().map(p=>p.i));
     pts.forEach((p,i)=>{ const on=inc.has(i); ctx.beginPath(); ctx.arc(X(p.x),Y(p.y+dM()),5,0,2*Math.PI);
@@ -254,6 +275,7 @@ const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398
   }
 
   function model(F){ if(type==='lin'){ if($('fOrigin').checked&&F.origin) return x=>F.origin.H0*x; if(F.free) return x=>F.free.H0*x+F.free.b; }
+    else if(type==='cal'){ if($('fFixed1').checked&&F.cal) return x=>x+F.cal.M; if(F.free1) return x=>F.free1.s*x+F.free1.b; }
     else { if($('fFixed').checked&&F.fixed) return x=>5*x+F.fixed.b; if(F.freeM) return x=>F.freeM.s*x+F.freeM.b; } return null; }
   function drawRes(F,inc){
     const cv=$('rv'), ctx=cv.getContext('2d'), dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
@@ -272,6 +294,9 @@ const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398
     if(type==='lin'){
       if(F.origin) out.push(['Through the origin','H₀ = '+F.origin.H0.toFixed(1)+' km/s/Mpc','1/H₀ = '+(GYR_PER_INV/F.origin.H0).toFixed(2)+' billion years']);
       if(F.free) out.push(['With an intercept','H₀ = '+F.free.H0.toFixed(1)+' km/s/Mpc','intercept b = '+F.free.b.toFixed(0)+' km/s; 1/H₀ = '+(GYR_PER_INV/F.free.H0).toFixed(2)+' billion years']);
+    } else if(type==='cal'){
+      if(F.cal) out.push(['Absolute magnitude of a supernova','M = '+F.cal.M.toFixed(3)+' \u00b1 '+F.cal.sem.toFixed(3)+' mag','scatter between supernovae: '+F.cal.sd.toFixed(3)+' mag (one standard deviation); \u00b1 is that scatter divided by \u221a'+n+'. Set \u0394M = \u221219.253 \u2212 M in rung 2.']);
+      if(F.free1) out.push(['Free slope','s = '+F.free1.s.toFixed(3)+' \u00b1 '+F.free1.se.toFixed(3),'intercept b = '+F.free1.b.toFixed(2)+'; at the average host \u03bc ('+F.free1.mx.toFixed(2)+') the free line gives M = '+F.free1.Mmid.toFixed(3)+'. A slope of 1 means supernova brightness does not depend on distance.']);
     } else {
       if(F.fixed) out.push(['Slope fixed at 5','H₀ = '+F.fixed.H0.toFixed(1)+' km/s/Mpc','intercept b = '+F.fixed.b.toFixed(3)+'; 1/H₀ = '+(GYR_PER_INV/F.fixed.H0).toFixed(1)+' billion years'+(dM()!==0?' (with ΔM = '+dM().toFixed(2)+')':'')]);
       if(F.freeM) out.push(['Free slope','slope s = '+F.freeM.s.toFixed(3),'intercept b = '+F.freeM.b.toFixed(3)+'']);
@@ -279,9 +304,9 @@ const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398
     $('results').innerHTML=out.map(o=>'<div class="res"><div class="k">'+o[0]+'</div><div class="v">'+o[1]+'</div><div class="s">'+o[2]+'</div></div>').join('');
   }
   function table(inc){
-    const hd=type==='lin'?'<tr><th>In fit</th><th>Object</th><th>d (Mpc)</th><th>v (km/s)</th></tr>':'<tr><th>In fit</th><th>Supernova</th><th>log₁₀(cz)</th><th>cz (km/s)</th><th>z</th><th>μ (mag)</th></tr>';
+    const hd=type==='lin'?'<tr><th>In fit</th><th>Object</th><th>d (Mpc)</th><th>v (km/s)</th></tr>':type==='cal'?'<tr><th>In fit</th><th>Supernova</th><th>host \u03bc (mag)</th><th>m_B (mag)</th><th>M = m_B \u2212 \u03bc</th></tr>':($('ds').value==='pphf'?'<tr><th>In fit</th><th>Supernova</th><th>log₁₀(cz_eff)</th><th>cz_eff (km/s)</th><th>cz_eff / c</th><th>μ (mag)</th></tr>':'<tr><th>In fit</th><th>Supernova</th><th>log₁₀(cz)</th><th>cz (km/s)</th><th>z</th><th>μ (mag)</th></tr>');
     $('tbl').innerHTML=hd+pts.map((p,i)=>{ const on=inc.has(i);
-      const cells=type==='lin'?'<td>'+p.x+'</td><td>'+p.y+'</td>':'<td>'+p.x.toFixed(3)+'</td><td>'+Math.round(Math.pow(10,p.x))+'</td><td>'+(Math.pow(10,p.x)/299792.458).toFixed(4)+'</td><td>'+(p.y+dM()).toFixed(2)+'</td>';
+      const cells=type==='lin'?'<td>'+p.x+'</td><td>'+p.y+'</td>':type==='cal'?'<td>'+p.x.toFixed(3)+'</td><td>'+p.y.toFixed(3)+'</td><td>'+(p.y-p.x).toFixed(3)+'</td>':'<td>'+p.x.toFixed(3)+'</td><td>'+Math.round(Math.pow(10,p.x))+'</td><td>'+(Math.pow(10,p.x)/299792.458).toFixed(4)+'</td><td>'+(p.y+dM()).toFixed(2)+'</td>';
       return '<tr class="'+(on?'':'off')+'"><td><input type="checkbox" data-i="'+i+'" '+(off.has(i)?'':'checked')+' aria-label="include '+p.n+'"></td><td>'+p.n+'</td>'+cells+'</tr>'; }).join('');
   }
 
@@ -290,13 +315,13 @@ const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398
     let best=-1,bd=14; pts.forEach((p,i)=>{ const d=Math.hypot(geom.X(p.x)-px,geom.Y(p.y+dM())-py); if(d<bd){bd=d;best=i;} });
     if(best>=0){ off.has(best)?off.delete(best):off.add(best); draw(); } });
   $('reset').addEventListener('click',()=>{off=new Set(); $('cut').value=''; $('cutHi').value=''; draw();});
-  $('csv').addEventListener('click',()=>{ const P=included(); const head=type==='lin'?'name,distance_Mpc,velocity_km_s':'name,log10_cz,distance_modulus_mu';
+  $('csv').addEventListener('click',()=>{ const P=included(); const head=type==='lin'?'name,distance_Mpc,velocity_km_s':type==='cal'?'name,host_cepheid_mu,m_B':'name,log10_cz,distance_modulus_mu';
     const txt=head+'\n'+P.map(p=>'"'+p.n+'",'+p.x+','+(type==='lin'?p.y:p.y.toFixed(3))).join('\n');
-    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'})); a.download=($('ds').value==='hubble'?'hubble1929':$('ds').value==='sn'?'riess1998_nearby_SNe':$('ds').value==='sn50'?'riess1998_all_SNe':'my_data')+'.csv'; document.body.appendChild(a); a.click(); a.remove(); });
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'})); a.download=($('ds').value==='hubble'?'hubble1929':$('ds').value==='sn'?'riess1998_nearby_SNe':$('ds').value==='sn50'?'riess1998_all_SNe':$('ds').value==='ppcal'?'pantheon_calibrators':$('ds').value==='pphf'?'pantheon_hubble_flow':'my_data')+'.csv'; document.body.appendChild(a); a.click(); a.remove(); });
   $('ds').addEventListener('change',load);
   $('ctype').addEventListener('change',()=>{ if($('ds').value==='custom') load(); });
   $('cload').addEventListener('click',parseCustom);
-  ['fOrigin','fFree','fFixed','fFreeM','dM','cut','cutHi'].forEach(id=>$(id).addEventListener('input',draw));
+  ['fOrigin','fFree','fFixed','fFreeM','fFixed1','fFree1','dM','cut','cutHi'].forEach(id=>$(id).addEventListener('input',draw));
   window.addEventListener('resize',draw);
   load();
 })();
