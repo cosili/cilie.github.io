@@ -160,7 +160,6 @@ h1,h2,h3{ font-family:Georgia,'Times New Roman',serif; font-weight:600; }
     return (1+z)*C*S;
   }
   const H0=()=>+$('H0').value;
-  const muModel=(z,k)=>5*Math.log10(HD(z,MODELS[k][0],MODELS[k][1])/H0())+25;
   const pts=SN.map(p=>({n:p[0],z:p[1],m:p[2],mu:p[2]-M_ABS,h:{eds:HD(p[1],1,0),open:HD(p[1],0.3,0),lcdm:HD(p[1],0.3,0.7)}}));
   const ZMAX=2.4, ZMIN=0.02;
   const zs=[]; for(let i=0;i<=160;i++) zs.push(ZMIN*Math.pow(ZMAX/ZMIN,i/160));
@@ -175,7 +174,11 @@ h1,h2,h3{ font-family:Georgia,'Times New Roman',serif; font-weight:600; }
       const mz=S.reduce((s,p)=>s+p.z,0)/S.length, mm=S.reduce((s,p)=>s+p.mu,0)/S.length;
       const rs=S.map(p=>p.mu-mu_p(p,'eds')), mr=rs.reduce((a,b)=>a+b,0)/rs.length;
       const sd=Math.sqrt(S.reduce((s,p)=>s+(p.mu-mm)**2,0)/(S.length-1));
-      out.push({a:edges[i],b:edges[i+1],n:S.length,z:mz,mu:mm,r:mr,e:sd/Math.sqrt(S.length),eds:muModel(mz,'eds'),open:muModel(mz,'open'),lcdm:muModel(mz,'lcdm')});
+      /* each model column is the mean of the per-supernova mu, matching how the
+         data column and the residual are built, so the columns subtract exactly.
+         mu(z) is concave, so mu evaluated at <z> would sit up to 0.03 mag off. */
+      const mmod=k=>S.reduce((t,p)=>t+mu_p(p,k),0)/S.length;
+      out.push({a:edges[i],b:edges[i+1],n:S.length,z:mz,mu:mm,r:mr,e:sd/Math.sqrt(S.length),eds:mmod('eds'),open:mmod('open'),lcdm:mmod('lcdm')});
     } return out;
   }
   const f2=x=>(x>=0?'+':'−')+Math.abs(x).toFixed(2);
