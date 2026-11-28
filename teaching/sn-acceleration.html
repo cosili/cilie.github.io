@@ -215,8 +215,13 @@ h1,h2,h3{ font-family:Georgia,'Times New Roman',serif; font-weight:600; }
   }
   function results(){
     const S=pts.filter(p=>p.z>=0.3), out=[];
-    out.push(['Supernovae with z > 0.3',String(S.length),'The three boxes use only these.']);
-    [['eds','matter only'],['open','open (0.3, 0)'],['lcdm','our universe (0.3, 0.7)']].forEach(([k,lab])=>{
+    /* only report the curves that are actually drawn */
+    const on=[['eds','matter only','mEdS'],['open','open (0.3, 0)','mOpen'],['lcdm','our universe (0.3, 0.7)','mLCDM']].filter(m=>$(m[2]).checked);
+    const nword=['no','one','two','three'][on.length];
+    out.push(['Supernovae with z > 0.3',String(S.length),
+      on.length?(on.length===1?'The box below uses only these.':'The '+nword+' boxes below use only these.')
+               :'Tick a curve above to compare it with these.']);
+    on.forEach(([k,lab])=>{
       const d=S.map(p=>p.mu-mu_p(p,k)), mean=d.reduce((a,b)=>a+b,0)/d.length, sd=Math.sqrt(d.reduce((a,b)=>a+(b-mean)**2,0)/(d.length-1));
       out.push(['Data minus '+lab,f2(mean)+' ± '+(sd/Math.sqrt(d.length)).toFixed(2)+' mag','Average gap between the supernovae and this curve. Close to 0 means the curve describes them.']);
     });
