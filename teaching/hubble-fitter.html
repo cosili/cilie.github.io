@@ -235,13 +235,13 @@ const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398
     if(type==='lin'){
       const sxy=P.reduce((s,p)=>s+p.x*p.y,0), sxx=P.reduce((s,p)=>s+p.x*p.x,0);
       if(sxx>0) r.origin={H0:sxy/sxx};
-      if(n>=2){ const mx=P.reduce((s,p)=>s+p.x,0)/n, my=P.reduce((s,p)=>s+p.y,0)/n; let num=0,den=0; P.forEach(p=>{num+=(p.x-mx)*(p.y-my); den+=(p.x-mx)**2;}); if(den>0){const s=num/den; r.free={H0:s,b:my-s*mx};} }
+      if(n>=2){ const mx=P.reduce((s,p)=>s+p.x,0)/n, my=P.reduce((s,p)=>s+p.y,0)/n; let num=0,den=0; P.forEach(p=>{num+=(p.x-mx)*(p.y-my); den+=(p.x-mx)**2;}); if(den>0){const s=num/den, b=my-s*mx; r.free={H0:s,b}; if(n>=3){const rs=P.reduce((a,q)=>a+(q.y-(s*q.x+b))**2,0)/(n-2); r.free.se=Math.sqrt(rs/den);} } }
     } else if(type==='cal'){
       const Ms=P.map(p=>p.y-p.x), M=Ms.reduce((a,b)=>a+b,0)/n; const sd=n>1?Math.sqrt(Ms.reduce((a,b)=>a+(b-M)**2,0)/(n-1)):0; r.cal={M,sd,sem:sd/Math.sqrt(n)};
       if(n>=3){ const mx=P.reduce((a,p)=>a+p.x,0)/n, my=P.reduce((a,p)=>a+p.y,0)/n; let num=0,den=0; P.forEach(p=>{num+=(p.x-mx)*(p.y-my); den+=(p.x-mx)**2;}); if(den>0){ const sl=num/den, b=my-sl*mx; const rs=P.reduce((a,p)=>a+(p.y-(sl*p.x+b))**2,0)/(n-2); r.free1={s:sl,b,se:Math.sqrt(rs/den),mx,Mmid:sl*mx+b-mx}; } }
     } else {
       const b=P.reduce((s,p)=>s+(p.y-5*p.x),0)/n; r.fixed={b,H0:Math.pow(10,(25-b)/5)};
-      if(n>=2){ const mx=P.reduce((s,p)=>s+p.x,0)/n, my=P.reduce((s,p)=>s+p.y,0)/n; let num=0,den=0; P.forEach(p=>{num+=(p.x-mx)*(p.y-my); den+=(p.x-mx)**2;}); if(den>0){const s=num/den; r.freeM={s,b:my-s*mx};} }
+      if(n>=2){ const mx=P.reduce((s,p)=>s+p.x,0)/n, my=P.reduce((s,p)=>s+p.y,0)/n; let num=0,den=0; P.forEach(p=>{num+=(p.x-mx)*(p.y-my); den+=(p.x-mx)**2;}); if(den>0){const s=num/den, b=my-s*mx; r.freeM={s,b}; if(n>=3){const rs=P.reduce((a,q)=>a+(q.y-(s*q.x+b))**2,0)/(n-2); r.freeM.se=Math.sqrt(rs/den);} } }
     }
     return r;
   }
@@ -305,13 +305,13 @@ const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398
     out.push(['Points in the fit', n+' of '+pts.length, n<pts.length?'Grey hollow points are left out.':'All points included.']);
     if(type==='lin'){
       if(F.origin) out.push(['Through the origin','H₀ = '+F.origin.H0.toFixed(1)+' km/s/Mpc','1/H₀ = '+(GYR_PER_INV/F.origin.H0).toFixed(2)+' billion years']);
-      if(F.free) out.push(['With an intercept','H₀ = '+F.free.H0.toFixed(1)+' km/s/Mpc','intercept b = '+F.free.b.toFixed(0)+' km/s; 1/H₀ = '+(GYR_PER_INV/F.free.H0).toFixed(2)+' billion years']);
+      if(F.free) out.push(['With an intercept','H₀ = '+F.free.H0.toFixed(1)+(F.free.se!=null?' \u00b1 '+F.free.se.toFixed(1):'')+' km/s/Mpc','intercept b = '+F.free.b.toFixed(0)+' km/s; 1/H₀ = '+(GYR_PER_INV/F.free.H0).toFixed(2)+' billion years']);
     } else if(type==='cal'){
       if(F.cal) out.push(['Absolute magnitude of a supernova','M = '+F.cal.M.toFixed(3)+' \u00b1 '+F.cal.sem.toFixed(3)+' mag','scatter between supernovae: '+F.cal.sd.toFixed(3)+' mag (one standard deviation); \u00b1 is that scatter divided by \u221a'+n+'. Set \u0394M = \u221219.253 \u2212 M in rung 2.']);
       if(F.free1) out.push(['Free slope','s = '+F.free1.s.toFixed(3)+' \u00b1 '+F.free1.se.toFixed(3),'intercept b = '+F.free1.b.toFixed(2)+'; at the average host \u03bc ('+F.free1.mx.toFixed(2)+') the free line gives M = '+F.free1.Mmid.toFixed(3)+'. A slope of 1 means supernova brightness does not depend on distance.']);
     } else {
       if(F.fixed) out.push(['Slope fixed at 5','H₀ = '+F.fixed.H0.toFixed(1)+' km/s/Mpc','intercept b = '+F.fixed.b.toFixed(3)+'; 1/H₀ = '+(GYR_PER_INV/F.fixed.H0).toFixed(1)+' billion years'+(dM()!==0?' (with ΔM = '+dM().toFixed(2)+')':'')]);
-      if(F.freeM) out.push(['Free slope','slope s = '+F.freeM.s.toFixed(3),'intercept b = '+F.freeM.b.toFixed(3)+'']);
+      if(F.freeM) out.push(['Free slope','slope s = '+F.freeM.s.toFixed(3)+(F.freeM.se!=null?' \u00b1 '+F.freeM.se.toFixed(3):''),'intercept b = '+F.freeM.b.toFixed(3)+(F.freeM.se!=null?'; \u00b1 is the standard error on the slope, from the scatter about this line.':'')]);
     }
     $('results').innerHTML=out.map(o=>'<div class="res"><div class="k">'+o[0]+'</div><div class="v">'+o[1]+'</div><div class="s">'+o[2]+'</div></div>').join('');
   }
