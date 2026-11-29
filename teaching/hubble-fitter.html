@@ -258,7 +258,7 @@ const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398
     if(type==='lin'){ x0=0; x1=Math.max(...xs)*1.08; y0=Math.min(0,Math.min(...ys))*1.15-20; y1=Math.max(...ys)*1.1+20; }
     else { const px=(Math.max(...xs)-Math.min(...xs))*0.06||0.1, py=(Math.max(...ys)-Math.min(...ys))*0.08||0.5; x0=Math.min(...xs)-px; x1=Math.max(...xs)+px; y0=Math.min(...ys)-py; y1=Math.max(...ys)+py; }
     const m={l:62,r:16,t:14,b:44};
-    const xl=type==='lin'?'distance d (Mpc)':type==='cal'?'Cepheid distance modulus of the host, \u03bc (mag)':'log₁₀(cz / 1 km/s)', yl=type==='lin'?'velocity v (km/s)':type==='cal'?'apparent magnitude m_B (mag)':'distance modulus μ (mag)';
+    const xl=type==='lin'?'distance d (Mpc)':type==='cal'?'Cepheid distance modulus of the host, \u03bc (mag)':($('ds').value==='pphf'?'log₁₀(cz_eff / 1 km/s)':'log₁₀(cz / 1 km/s)'), yl=type==='lin'?'velocity v (km/s)':type==='cal'?'apparent magnitude m_B (mag)':'distance modulus μ (mag)';
     const {X,Y}=axes(ctx,W,H,m,x0,x1,y0,y1,xl,yl,niceStep(x1-x0,8),niceStep(y1-y0,6));
     geom={X,Y,m,W,H,x0,x1,y0,y1};
     ctx.save(); ctx.beginPath(); ctx.rect(m.l,m.t,W-m.l-m.r,H-m.t-m.b); ctx.clip();
