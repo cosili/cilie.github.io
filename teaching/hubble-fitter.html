@@ -202,7 +202,7 @@ const SN50=[["SN 1994U",3.111,31.72],["SN 1997bp",3.363,32.81],["SN 1995D",3.398
     else if(ds==='pphfp'){type='mag'; pts=PPHFP.map(p=>({n:p[0],x:p[1],y:p[2]})); $('dsnote').textContent='x = log\u2081\u2080(cz), where cz is the redshift times the speed of light, with no correction for the bending of the Hubble law at larger z; y = \u03bc = m_B \u2212 M with the release value M = \u221219.253. Compare with the corrected data set above.';}
     else {type=$('ctype').value; pts=custom.slice(); $('dsnote').textContent='Paste two or three columns, then press "Use these data".';}
     $('linFits').hidden=type!=='lin'; $('magFits').hidden=type!=='mag'; $('calBox').hidden=type!=='mag'; $('calFits').hidden=type!=='cal';
-    $('cutvar').textContent=type==='lin'?'distance':type==='cal'?'host Cepheid \u03bc':'log₁₀(cz)'; $('cutunit').textContent=type==='lin'?'Mpc':type==='cal'?'mag':'';
+    $('cutvar').textContent=type==='lin'?'distance':type==='cal'?'host Cepheid \u03bc':(ds==='pphf'?'log₁₀(cz_eff)':'log₁₀(cz)'); $('cutunit').textContent=type==='lin'?'Mpc':type==='cal'?'mag':'';
     draw();
   }
   function parseCustom(){
